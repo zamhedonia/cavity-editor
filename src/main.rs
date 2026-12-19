@@ -40,9 +40,12 @@ fn main() -> Result<(), std::io::Error> {
                 Key::Char('q') => break,
 
                 // Handle newline
-                Key::Char('\n') =>  {
+                Key::Char('\n') => {
                     if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
-                        // TODO Add Splitting of line into current line and next line, then go to next line
+                        let remaining_text = current_edit.split_off(current_symbol as usize);
+                        text_lines.insert((current_line as usize) + 1, remaining_text);
+                        current_line += 1;
+                        current_symbol = 0;
                     }
                 },
 

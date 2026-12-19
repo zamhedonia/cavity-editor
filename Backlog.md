@@ -12,6 +12,7 @@
 - Main loop is working 
 - Can write to line 0 of new buffer
 - Can exit program
+- Handles newline
 
 # Backlog
 
@@ -19,7 +20,6 @@ Currently working on 0.1 features
 
 ## Backlog for 0.1
 
-- Handle newline
 - Change exit keybind to Ctrl+q
 - Fix terminal clearing
 - Fix cursor position
