@@ -25,7 +25,9 @@ Currently working on 0.1 features
 
 ## Backlog for 0.2
 
+- Add backspace handling
 - Add cursor navigation
+- Add unicode support
 
 ## Backlog for 0.3
 
