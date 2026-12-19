@@ -1,8 +1,12 @@
 mod console_view;
 use std::{time::Duration};
+use std::io::{stdout, Write};
 use crossterm::terminal::{self, disable_raw_mode, enable_raw_mode, is_raw_mode_enabled};
 use termion::input::TermRead;
 use termion::event::Key;
+use termion::screen::IntoAlternateScreen;
+
+use crate::console_view::print_view;
 
 /*
 The initial structure is loosely based on the
@@ -15,6 +19,10 @@ fn main() -> Result<(), std::io::Error> {
     let mut text_lines = Vec::<String>::new();
     let mut current_symbol: i128 = 0;
     let mut current_line: i128 = 0;
+
+    // Create subview
+    let mut screen = stdout().into_alternate_screen().unwrap();
+    print_view(Vec::<String>::new())?;
 
     // Enable raw input mode to read one char at a time
     let raw_mode_was_enabled = is_raw_mode_enabled()?;
@@ -74,5 +82,9 @@ fn main() -> Result<(), std::io::Error> {
     if ! raw_mode_was_enabled {
         disable_raw_mode()?
     }
+
+    // Exit subview
+    screen.flush().unwrap();
+
     Ok(())
 }

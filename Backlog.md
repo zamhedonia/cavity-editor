@@ -10,9 +10,10 @@
 
 - Initial data structures are set up
 - Main loop is working 
-- Can write to line 0 of new buffer
-- Can exit program
+- Can write to buffer
 - Handles newline
+- Can exit program
+- Opens in a subview and closes from it
 
 # Backlog
 
@@ -21,8 +22,6 @@ Currently working on 0.1 features
 ## Backlog for 0.1
 
 - Change exit keybind to Ctrl+q
-- Fix terminal clearing
-- Fix cursor position
 
 ## Backlog for 0.2
 
