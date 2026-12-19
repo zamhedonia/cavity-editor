@@ -1,3 +1,4 @@
+mod console_view;
 use std::{time::Duration};
 use crossterm::terminal::{self, disable_raw_mode, enable_raw_mode, is_raw_mode_enabled};
 use termion::input::TermRead;
@@ -56,12 +57,10 @@ fn main() -> Result<(), std::io::Error> {
                         current_symbol = current_symbol + 1;
 
                         // Clear Terminal
-                        terminal::Clear(terminal::ClearType::FromCursorUp);
+                        terminal::Clear(terminal::ClearType::All);
 
                         // Print all text
-                        for line in &text_lines {
-                            println!("{}", line);
-                        }
+                        console_view::print_view(text_lines.clone())?;
                     }
                 },
                 _ => {} // Ignore other input
