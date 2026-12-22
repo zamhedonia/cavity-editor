@@ -41,3 +41,8 @@ Currently working on 0.1 features
 ## Backlog for 0.5
 
 - Find better loop delay condition than `std::thread::sleep(Duration::from_micros(100));`
+    -> Talked to some Emulator developers, it seems like EventStream from crossterm is a good idea. (Hooking into keystroke events)
+
+## Backlog for 0.6
+
+- Use only one main terminal library (crossterm preferred, better documented)

@@ -73,9 +73,8 @@ fn main() -> Result<(), std::io::Error> {
                 },
                 _ => {} // Ignore other input
             }
-            std::thread::sleep(Duration::from_micros(100));
         }
-
+        std::thread::sleep(Duration::from_micros(100));
     }
 
     // Clean up terminal settings
