@@ -72,7 +72,8 @@ fn main() -> Result<(), std::io::Error> {
                     KeyCode::Char(c) => {
                         if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
                             current_edit.insert(current_symbol as usize, c);
-                            current_symbol = current_symbol + 1;
+                            // Advance by one symbol even if the symbol is multiple bytes (e.g. Umlauts)
+                            current_symbol = current_symbol + c.len_utf8() as i128;
                         }
                     }
                     _ => {} // Ignore other input

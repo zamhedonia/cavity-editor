@@ -14,11 +14,8 @@
 - Handles newline
 - Can exit program
 - Opens in a subview and closes from it
-
-Testing:
-
+- Unicode support
 - Has a good loop condition
-- Crashes at some point when typing in e.g. öö
 
 # Backlog
 
@@ -32,7 +29,6 @@ Currently working on 0.1 features
 
 - Add backspace handling
 - Add cursor navigation
-- Add unicode support
 
 ## Backlog for 0.3
 
