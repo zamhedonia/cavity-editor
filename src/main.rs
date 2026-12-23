@@ -2,7 +2,7 @@ mod console_view;
 use std::{time::Duration};
 use std::io::{stdout, Write};
 use crossterm::terminal::{self, disable_raw_mode, enable_raw_mode, is_raw_mode_enabled};
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyboardEnhancementFlags, PushKeyboardEnhancementFlags};
+use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, KeyboardEnhancementFlags, PushKeyboardEnhancementFlags};
 use crossterm::{execute};
 use termion::screen::IntoAlternateScreen;
 
@@ -51,35 +51,33 @@ fn main() -> Result<(), std::io::Error> {
     loop {
         // Trigger loop after either event or passed time
         if event::poll(Duration::from_millis(500))? {
-            if let Event::Key(KeyEvent {
-                code,
-                kind: KeyEventKind::Press,
-                ..
-            }) = event::read()?
-            {
-                match code {
-                    KeyCode::Char('q') => {
-                        break;
-                    }
-                    KeyCode::Enter => {
-                        if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
-                            let remaining_text = current_edit.split_off(current_symbol as usize);
-                            text_lines.insert((current_line as usize) + 1, remaining_text);
-                            current_line += 1;
-                            current_symbol = 0;
+            if let Event::Key(key_event) = event::read()? {
+                if key_event.kind == KeyEventKind::Press {
+                    match (key_event.modifiers, key_event.code) {
+                        (KeyModifiers::CONTROL, KeyCode::Char('q')) => {
+                            break;
                         }
-                    }
-                    KeyCode::Char(c) => {
-                        if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
-                            current_edit.insert(current_symbol as usize, c);
-                            // Advance by one symbol even if the symbol is multiple bytes (e.g. Umlauts)
-                            current_symbol = current_symbol + c.len_utf8() as i128;
+                        (_, KeyCode::Enter) => {
+                            if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
+                                let remaining_text = current_edit.split_off(current_symbol as usize);
+                                text_lines.insert((current_line as usize) + 1, remaining_text);
+                                current_line += 1;
+                                current_symbol = 0;
+                            }
                         }
+                        (_, KeyCode::Char(c)) => {
+                            if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
+                                current_edit.insert(current_symbol as usize, c);
+                                // Advance by one symbol even if the symbol is multiple bytes (e.g. Umlauts)
+                                current_symbol += c.len_utf8() as i128;
+                            }
+                        }
+                        _ => {} // Ignore other input
                     }
-                    _ => {} // Ignore other input
                 }
             }
         }
+
         // Clear Terminal
         terminal::Clear(terminal::ClearType::All);
 
