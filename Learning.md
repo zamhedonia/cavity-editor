@@ -4,13 +4,13 @@ First and foremost this project is a tool to teach myself Systems Programming in
 
 ## Conscious Programming
 
-I would define conscious programming as a set of limitation imposed upon oneself, to make pondering and asking real people a core principle of the craft.
+I would define conscious programming as a set of limitations imposed upon oneself, to make pondering and asking real people a core principle of the craft.
 
-An easy restriction to achieve this is first and foremost reducing the usage of modern AI tools, rather reading docs, forum posts and open source code. Another restriction is not compromising on elegance. Trying to write the best implementation of every function, that you can.
+An easy restriction to achieve this is first and foremost reducing the usage of modern AI tools, rather reading docs, forum posts and open source code. Another restriction is not compromising on elegance by trying to write the best implementation of every function, that you can.
 
-**Inevitably you're gonna run into roadblocks like this, and they are where the real learning happens.**
+**Inevitably you're gonna run into roadblocks, but they can lead one to new learning opportunities.**
 
-This is when you should engage with other people about the topics that are holding you up. Talk to programmers, friends, professors and smart people. This will lead you to learning even more than just the averaged solution to your problem an artificial intelligence came up with.
+They are an opportunity to engage with other people about the topics that are holding you up. Talk to programmers, friends, professors and smart people. This may lead you to learning more about a topic than just a solution to your exact problem.
 
 ## Why not just use all modern tooling
 
