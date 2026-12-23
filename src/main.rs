@@ -2,8 +2,8 @@ mod console_view;
 use std::{time::Duration};
 use std::io::{stdout, Write};
 use crossterm::terminal::{self, disable_raw_mode, enable_raw_mode, is_raw_mode_enabled};
-use termion::input::TermRead;
-use termion::event::Key;
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyboardEnhancementFlags, PushKeyboardEnhancementFlags};
+use crossterm::{execute};
 use termion::screen::IntoAlternateScreen;
 
 use crate::console_view::print_view;
@@ -24,6 +24,7 @@ fn main() -> Result<(), std::io::Error> {
     let mut screen = stdout().into_alternate_screen().unwrap();
     print_view(Vec::<String>::new())?;
 
+
     // Enable raw input mode to read one char at a time
     let raw_mode_was_enabled = is_raw_mode_enabled()?;
 
@@ -31,50 +32,59 @@ fn main() -> Result<(), std::io::Error> {
         enable_raw_mode()?
     }
 
-    // Use asynchronous stdin
-    let mut stdin = termion::async_stdin().keys();
-
     // Create initial buffer
     if text_lines.is_empty() {
         text_lines.push(String::from(""));
     }
 
+    // Enable reading of Modifier keys
+    let _ = execute!(
+        stdout(),
+        PushKeyboardEnhancementFlags(
+            KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES
+        )
+    );
+
     // ============================
     // Main loop
     // ============================
     loop {
-        if let Some(key) = stdin.next() {
-            match key? {
-                // Exit
-                Key::Char('q') => break,
-
-                // Handle newline
-                Key::Char('\n') => {
-                    if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
-                        let remaining_text = current_edit.split_off(current_symbol as usize);
-                        text_lines.insert((current_line as usize) + 1, remaining_text);
-                        current_line += 1;
-                        current_symbol = 0;
+        // Trigger loop after either event or passed time
+        if event::poll(Duration::from_millis(500))? {
+            if let Event::Key(KeyEvent {
+                code,
+                kind: KeyEventKind::Press,
+                ..
+            }) = event::read()?
+            {
+                match code {
+                    KeyCode::Char('q') => {
+                        break;
                     }
-                },
-
-                // Adding symbol to text
-                Key::Char(c) => {
-                    if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
-                        current_edit.insert(current_symbol as usize, c);
-                        current_symbol = current_symbol + 1;
-
-                        // Clear Terminal
-                        terminal::Clear(terminal::ClearType::All);
-
-                        // Print all text
-                        console_view::print_view(text_lines.clone())?;
+                    KeyCode::Enter => {
+                        if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
+                            let remaining_text = current_edit.split_off(current_symbol as usize);
+                            text_lines.insert((current_line as usize) + 1, remaining_text);
+                            current_line += 1;
+                            current_symbol = 0;
+                        }
                     }
-                },
-                _ => {} // Ignore other input
+                    KeyCode::Char(c) => {
+                        if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
+                            current_edit.insert(current_symbol as usize, c);
+                            // Advance by one symbol even if the symbol is multiple bytes (e.g. Umlauts)
+                            current_symbol = current_symbol + c.len_utf8() as i128;
+                        }
+                    }
+                    _ => {} // Ignore other input
+                }
             }
         }
-        std::thread::sleep(Duration::from_micros(100));
+        // Clear Terminal
+        terminal::Clear(terminal::ClearType::All);
+
+        // Print all text
+        console_view::print_view(text_lines.clone())?;
     }
 
     // Clean up terminal settings
