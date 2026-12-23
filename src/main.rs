@@ -56,7 +56,7 @@ fn main() -> Result<(), std::io::Error> {
                     match (key_event.modifiers, key_event.code) {
                         (KeyModifiers::CONTROL, KeyCode::Char('q')) => {
                             break;
-                        }
+                        },
                         (_, KeyCode::Enter) => {
                             if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
                                 let remaining_text = current_edit.split_off(current_symbol as usize);
@@ -64,14 +64,27 @@ fn main() -> Result<(), std::io::Error> {
                                 current_line += 1;
                                 current_symbol = 0;
                             }
-                        }
+                        },
+                        (_, KeyCode::Backspace) => {
+                            if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
+                                // Remove symbol in line
+                                if current_symbol != 0 {
+                                    current_symbol -= current_edit.chars().last().unwrap().len_utf8() as i128;
+                                    current_edit.remove((current_symbol) as usize);
+                                // Remove newline and go to last line at the end
+                                } else if current_line != 0 {
+                                    current_symbol = (text_lines.get((current_line - 1) as usize).unwrap().len()) as i128;
+                                    current_line -= 1;
+                                }
+                            }
+                        },
                         (_, KeyCode::Char(c)) => {
                             if let Some(current_edit) = text_lines.get_mut(current_line as usize) {
                                 current_edit.insert(current_symbol as usize, c);
                                 // Advance by one symbol even if the symbol is multiple bytes (e.g. Umlauts)
                                 current_symbol += c.len_utf8() as i128;
                             }
-                        }
+                        },
                         _ => {} // Ignore other input
                     }
                 }

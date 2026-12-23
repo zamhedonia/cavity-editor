@@ -4,7 +4,7 @@ Currently working on 0.2 features
 
 ## Backlog for 0.2
 
-- Add backspace handling
+[x] Add backspace handling
 - Add cursor navigation
 
 ## Backlog for 0.3
